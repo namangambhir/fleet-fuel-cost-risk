@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documents | Fleet fuel cost risk</title>
+<style>
+:root{
+  --paper:#ECEDE8; --ink:#171C22; --slate:#364958; --red-ink:#C23B22;
+  --rule:rgba(54,73,88,0.35);
+  --surface:var(--paper); --text:var(--ink); --on-slate:var(--paper);
+  --font-serif:"Charter","Charis SIL",Georgia,serif;
+  --base-size:17px; --prose:75ch;
+  --space-2:0.5rem; --space-3:0.85rem; --space-4:1.4rem; --space-5:2.3rem;
+  --dur:150ms; --ease:cubic-bezier(0.23,1,0.32,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --surface:var(--ink); --text:var(--paper);
+    --slate:#9DB8CA; --red-ink:#E2745E;
+    --rule:rgba(157,184,202,0.35); --on-slate:var(--ink);
+  }
+}
+[data-theme="dark"]{
+  --surface:#171C22; --text:#ECEDE8; --slate:#9DB8CA; --red-ink:#E2745E;
+  --rule:rgba(157,184,202,0.35); --on-slate:#171C22;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--surface); color:var(--text);
+  font-family:var(--font-serif); font-size:var(--base-size);
+  line-height:1.5; -webkit-font-smoothing:antialiased;
+  padding:var(--space-5) var(--space-4) var(--space-5);
+}
+.wrap{max-width:var(--prose);margin:0 auto}
+h1{
+  font-size:1.6rem; font-weight:600; margin:0 0 var(--space-2);
+  border-bottom:2px solid var(--text); padding-bottom:var(--space-2);
+  letter-spacing:-0.01em;
+}
+.lede{color:var(--slate);margin:0 0 var(--space-5);font-size:0.95rem}
+ul.files{list-style:none;margin:0;padding:0}
+ul.files li{
+  display:flex; align-items:baseline; gap:var(--space-3);
+  padding:var(--space-3) 0; border-bottom:1px solid var(--rule);
+  flex-wrap:wrap;
+}
+.fname{flex:1 1 14rem;min-width:0;word-break:break-word;font-weight:600}
+.fsize{color:var(--slate);font-size:0.85rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;gap:var(--space-3);white-space:nowrap}
+a.act{
+  color:var(--text); text-decoration:none;
+  border-bottom:1px solid var(--rule);
+  transition:border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+a.act:hover{color:var(--red-ink);border-bottom-color:var(--red-ink)}
+a.act:focus-visible{outline:2px solid var(--red-ink);outline-offset:3px}
+.msg{color:var(--slate);padding:var(--space-4) 0;font-size:0.95rem}
+.msg button{
+  font-family:inherit;font-size:inherit;background:none;color:var(--text);
+  border:1px solid var(--rule);padding:0.2rem 0.7rem;cursor:pointer;
+  margin-left:var(--space-2);
+}
+.msg button:hover{border-color:var(--red-ink);color:var(--red-ink)}
+/* reader */
+#reader{display:none}
+#reader.on{display:block}
+#list.off{display:none}
+.backbar{margin:0 0 var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--rule)}
+#rbody{overflow-wrap:break-word}
+#rbody h1,#rbody h2,#rbody h3{line-height:1.25;margin:var(--space-5) 0 var(--space-2);border:0;padding:0}
+#rbody h1{font-size:1.45rem}#rbody h2{font-size:1.2rem}#rbody h3{font-size:1.05rem}
+#rbody p,#rbody li{max-width:var(--prose)}
+#rbody code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.88em;background:var(--rule);padding:0.1em 0.3em}
+#rbody pre{overflow-x:auto;padding:var(--space-3);border:1px solid var(--rule)}
+#rbody pre code{background:none;padding:0}
+#rbody table{border-collapse:collapse;width:100%;font-size:0.92rem;margin:var(--space-4) 0}
+#rbody th,#rbody td{border:1px solid var(--rule);padding:0.35rem 0.6rem;text-align:left}
+#rbody blockquote{margin:var(--space-4) 0;padding-left:var(--space-3);border-left:2px solid var(--rule);color:var(--slate)}
+#rbody img{max-width:100%;height:auto}
+#rbody a{color:var(--red-ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Documents</h1>
+  <p class="lede">Fleet fuel cost risk. Click a file to read it here, or download it.</p>
+
+  <div id="list">
+    <div class="msg" id="status">Loading&hellip;</div>
+    <ul class="files" id="files"></ul>
+  </div>
+
+  <div id="reader">
+    <p class="backbar"><a class="act" href="#" id="back">&larr; All documents</a></p>
+    <div id="rbody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+(function(){
+  var API = "https://api.github.com/repos/namangambhir/fleet-fuel-cost-risk/contents/docs";
+  var statusEl = document.getElementById("status");
+  var filesEl  = document.getElementById("files");
+  var listEl   = document.getElementById("list");
+  var readerEl = document.getElementById("reader");
+  var rbodyEl  = document.getElementById("rbody");
+
+  function kb(n){
+    if (n < 1024) return n + " B";
+    return (n/1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+  }
+
+  function showList(){
+    readerEl.classList.remove("on");
+    listEl.classList.remove("off");
+    document.title = "Documents | Fleet fuel cost risk";
+    window.scrollTo(0,0);
+  }
+
+  function openDoc(name){
+    rbodyEl.innerHTML = '<p class="msg">Loading ' + name + '&hellip;</p>';
+    listEl.classList.add("off");
+    readerEl.classList.add("on");
+    window.scrollTo(0,0);
+    fetch("./" + encodeURIComponent(name), {cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(md){
+        rbodyEl.innerHTML = window.marked ? marked.parse(md)
+          : "<pre>" + md.replace(/[&<>]/g, function(c){
+              return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];
+            }) + "</pre>";
+        document.title = name + " | Fleet fuel cost risk";
+      })
+      .catch(function(){
+        rbodyEl.innerHTML = '<p class="msg">Could not load that file. Try downloading it instead.</p>';
+      });
+  }
+
+  function render(items){
+    filesEl.innerHTML = "";
+    if (!items.length){
+      statusEl.innerHTML = "No documents here yet.";
+      return;
+    }
+    statusEl.style.display = "none";
+    items.forEach(function(f){
+      var li = document.createElement("li");
+
+      var nm = document.createElement("span");
+      nm.className = "fname";
+      nm.textContent = f.name;
+
+      var sz = document.createElement("span");
+      sz.className = "fsize";
+      sz.textContent = kb(f.size);
+
+      var acts = document.createElement("span");
+      acts.className = "acts";
+
+      var view = document.createElement("a");
+      view.className = "act"; view.href = "#"; view.textContent = "View";
+      view.addEventListener("click", function(e){
+        e.preventDefault();
+        location.hash = "#" + f.name;
+      });
+
+      var dl = document.createElement("a");
+      dl.className = "act";
+      dl.href = "./" + encodeURIComponent(f.name);
+      dl.setAttribute("download", f.name);
+      dl.textContent = "Download";
+
+      acts.appendChild(view); acts.appendChild(dl);
+      li.appendChild(nm); li.appendChild(sz); li.appendChild(acts);
+      filesEl.appendChild(li);
+    });
+  }
+
+  function routeFromHash(){
+    var h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    if (h && /\.md$/i.test(h)) openDoc(h); else showList();
+  }
+
+  function load(){
+    statusEl.style.display = "";
+    statusEl.innerHTML = "Loading&hellip;";
+    fetch(API, {headers:{"Accept":"application/vnd.github+json"}})
+      .then(function(r){
+        if (r.status === 403) throw new Error("ratelimit");
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      })
+      .then(function(data){
+        var md = (data || [])
+          .filter(function(f){ return f.type === "file" && /\.md$/i.test(f.name); })
+          .sort(function(a,b){ return a.name.localeCompare(b.name); });
+        render(md);
+        routeFromHash();
+      })
+      .catch(function(err){
+        var why = err && err.message === "ratelimit"
+          ? "GitHub is briefly rate-limiting this page."
+          : "Could not reach GitHub to list the files.";
+        statusEl.innerHTML = why + " ";
+        var b = document.createElement("button");
+        b.textContent = "Try again";
+        b.addEventListener("click", load);
+        statusEl.appendChild(b);
+      });
+  }
+
+  document.getElementById("back").addEventListener("click", function(e){
+    e.preventDefault();
+    if (location.hash) location.hash = ""; else showList();
+  });
+  window.addEventListener("hashchange", routeFromHash);
+  load();
+})();
+</script>
+</body>
+</html>
